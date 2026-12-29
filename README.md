@@ -4,6 +4,10 @@
 
 由空白編輯器開始，先練 Python，再做資料分析、Matplotlib 科研繪圖及熱飲降溫建模。14 章包括 42 組原題和兩道同類新題，合共 126 道練習，另有 14 次章測和 2 次綜合挑戰。可自由跳章，切換 Challenge、Practice 和 Learn。頁面不保存進度，離開前請自行複製要保留的程式。
 
+按頁首日月圖示，可選淺色、深色或跟隨系統。「編程區固定用深色」會保留深色編輯器與結果區。瀏覽器只記住外觀選擇，繪圖輸出沿用程式設定。
+
+Open the sun or moon in the header to select System, Light or Dark. Choose **Always use a dark editor** to keep the code and results dark alongside light lessons. Only appearance preferences persist. Plots keep the colours specified in Python.
+
 Start in a blank editor. Switch to Practice for a scaffold or Learn for a separate example. A fresh variant passed in Challenge without hints, a scaffold or the solution earns a mastery marker on this page. The checks cover specified cases only. They cannot verify authorship or general correctness. Reloading clears the exercise.
 
 Python runs in a browser worker inside a sandboxed frame. The first run downloads the interpreter and required packages from this site. Large scientific packages take longer. A stop button restarts the worker. Use a local Jupyter kernel for the full notebooks. Do not enter confidential data.
@@ -18,6 +22,7 @@ npm run build
 node scripts/verify.mjs
 npm test
 npm run test:web
+node scripts/night.mjs
 ```
 
 Use `npm run dev` for development at `/python-lab/`. For browser checks install a compatible Chromium browser and set `BROWSER_BIN` to its executable, or use Edge at the Windows default path. The scripts write local reports under `reports/`. Use `node scripts/browser.mjs --live --hub` after both sites publish. Local `--hub` expects a separate built hub at `../python-lab-hub/dist`.

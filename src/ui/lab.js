@@ -26,13 +26,21 @@ const style={width:89,font:9,line:1.1,palette:0}
 const records=u.tasks.map(q=>({docs:['',q.starter,u.example],results:[null,null,null],level:0,used:false,pass:false,master:false}))
 const rec=()=>records[index],task=()=>u.tasks[index],result=()=>rec().results[mode]
 const blank=()=>placeholder(t('在這裏寫 Python…','Write Python here…'))
+const editorScheme=new Compartment()
+const nightEditor=EditorView.theme({}, {dark:true})
+const editorTheme=()=>document.documentElement.dataset.editor==='dark'?nightEditor:[]
+document.addEventListener('lab:appearance',()=>{
+ if(editor&&editor.dom.isConnected)editor.dispatch({effects:editorScheme.reconfigure(editorTheme())})
+})
 const colours=syntaxHighlighting(HighlightStyle.define([
- {tag:[tags.keyword,tags.controlKeyword,tags.operatorKeyword],color:'#aa3728',fontWeight:'600'},
- {tag:[tags.number,tags.bool,tags.null,tags.literal],color:'#875812'},
- {tag:[tags.function(tags.variableName),tags.className,tags.typeName],color:'#224d93'},
- {tag:[tags.string,tags.regexp],color:'#007064'},
- {tag:tags.comment,color:'#5b7087',fontStyle:'italic'},
- {tag:tags.invalid,color:'#ac2214',textDecoration:'underline'}
+ {tag:[tags.keyword,tags.controlKeyword,tags.operatorKeyword],color:'var(--keyword)',fontWeight:'600'},
+ {tag:[tags.number,tags.bool,tags.null,tags.literal],color:'var(--number)'},
+ {tag:[tags.function(tags.variableName),tags.function(tags.propertyName),tags.definition(tags.variableName)],color:'var(--function)'},
+ {tag:[tags.className,tags.typeName,tags.standard(tags.variableName)],color:'var(--builtin)'},
+ {tag:[tags.operator,tags.punctuation],color:'var(--operator)'},
+ {tag:[tags.string,tags.regexp],color:'var(--string)'},
+ {tag:tags.comment,color:'var(--comment)',fontStyle:'italic'},
+ {tag:tags.invalid,color:'var(--error)',textDecoration:'wavy underline'}
 ]))
 const mark=r=>r.master?t('已掌握','Mastered'):r.pass?t('已完成','Completed'):''
 const variant=k=>k===0?t('原題','Original'):t('新題 ','Variant ')+k
@@ -76,7 +84,7 @@ function paint(){
  document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>change(+b.dataset.task,0))
  editor=new EditorView({parent:$('code'),state:EditorState.create({doc:r.docs[mode],extensions:[
    keymap.of([{key:'Mod-Enter',run:()=>{if(!busy)execute('run');return true}},indentWithTab]),
-   basicSetup,python(),colours,hints.of(blank()),EditorView.lineWrapping,EditorView.contentAttributes.of({'aria-label':t('Python 編輯器','Python editor'),spellcheck:'false',autocapitalize:'off'}),
+   basicSetup,python(),editorScheme.of(editorTheme()),colours,hints.of(blank()),EditorView.lineWrapping,EditorView.contentAttributes.of({'aria-label':t('Python 編輯器','Python editor'),spellcheck:'false',autocapitalize:'off'}),
    EditorView.updateListener.of(e=>{if(e.docChanged){
       r.docs[mode]=e.state.doc.toString()
       if(result()){result().stale=true;feedback()}

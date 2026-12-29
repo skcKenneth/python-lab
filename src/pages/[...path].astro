@@ -2,7 +2,10 @@
 import {pages,units,chapters,loc,base,pad} from '../catalog.mjs'
 import Overview from '../Overview.astro'
 import Read from '../Read.astro'
+import Appearance from '../Appearance.astro'
+import appearance from '../ui/appearance.js?raw'
 import '../ui/site.css'
+import '../ui/night.css'
 export function getStaticPaths(){
  return [0,1].flatMap(i=>pages.map((page)=>({params:{path:[i?'':'zh',page.slug].filter(Boolean).join('/')||undefined},props:{i,page}})))
 }
@@ -17,7 +20,8 @@ const nav=[['','課程','Course'],['studio','科研繪圖','Plot studio'],['cool
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>{page.title[i]} · Kenneth Cheng</title>
 <meta name="description" content={page.desc[i]}/>
-<meta name="theme-color" content="#f8f7f2"/>
+<meta name="theme-color" content="#152f50"/>
+<script is:inline set:html={appearance}></script>
 <link rel="canonical" href={site+url(slug)}/><link rel="alternate" hreflang="zh-Hant" href={site+loc(0,slug)}/><link rel="alternate" hreflang="en" href={site+loc(1,slug)}/>
 <link rel="icon" href={base+'kc.svg'}/>
 </head>
@@ -26,7 +30,7 @@ const nav=[['','課程','Course'],['studio','科研繪圖','Plot studio'],['cool
 <header class="top"><div class="wrap bar">
 <a class="brand" href={url('')} data-route=""><img src={base+'kc.svg'} width="35" height="35" alt=""/><b>Kenneth Cheng<small>Python Lab</small></b></a>
 <nav aria-label={t('主選單','Main menu')}>{nav.map(([route,zh,en])=><a href={url(route)} data-route={route} data-zh={zh} data-en={en} aria-current={route===active?'page':undefined} class:list={{active:route===active}}>{t(zh,en)}</a>)}</nav>
-<div class="actions"><a class="searchlink" href={url('search')} data-route="search" aria-label="搜尋 / Search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><a class="switch" id="language" lang={i?'zh-Hant':'en'} href={loc(1-i,slug)}>{t('English','繁中')}</a></div>
+<div class="actions"><a class="searchlink" href={url('search')} data-route="search" aria-label="搜尋 / Search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></a><Appearance i={i}/><a class="switch" id="language" lang={i?'zh-Hant':'en'} href={loc(1-i,slug)}>{t('English','繁中')}</a></div>
 </div></header>
 <main id="main" class="wrap">
 {!slug?<Overview i={i}/>:u?<div id="workbench"><p>{t('正在開啟編輯器…','Opening editor…')}</p></div>:<Read slug={slug} i={i}/>}

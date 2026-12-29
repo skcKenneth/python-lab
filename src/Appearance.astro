@@ -1,0 +1,24 @@
+---
+const {i}=Astro.props
+const choices=[
+ ['system','跟隨系統','System'],
+ ['light','淺色','Light'],
+ ['dark','深色','Dark']
+]
+---
+<details class="appearance" id="appearance">
+ <summary>
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+   <g class="moon"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"/><path d="M17 2v6m-3-3h6m1 4v2m-1-1h2"/></g>
+   <g class="sun"><circle cx="12" cy="12" r="4.4"/><path d="M12 2v2m7-1-1.5 2M22 12h-2m-1 7-1.5-1.5M12 22v-2m-7-1 1.5-1.5M2 12h2M5 5l1.5 1.5"/></g>
+  </svg>
+  <span class="sr" data-zh="外觀設定" data-en="Appearance">{i?'Appearance':'外觀設定'}</span>
+ </summary>
+ <div class="picker">
+  <fieldset>
+   <legend data-zh="外觀" data-en="Appearance">{i?'Appearance':'外觀'}</legend>
+   {choices.map(([value,zh,en])=><label><input type="radio" name="theme" value={value}/><span data-zh={zh} data-en={en}>{i?en:zh}</span><i class={'swatch '+value} aria-hidden="true"></i></label>)}
+  </fieldset>
+  <label class="pin"><input type="checkbox" id="pin-editor"/><span data-zh="編程區固定用深色" data-en="Always use a dark editor">{i?'Always use a dark editor':'編程區固定用深色'}</span></label>
+ </div>
+</details>
