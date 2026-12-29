@@ -1,6 +1,7 @@
 ---
 import {chapters,pad,loc} from './catalog.mjs'
 import Cup from './Cup.astro'
+import Sketch from './Sketch.astro'
 const {i}=Astro.props,t=(zh,en)=>i?en:zh,lab=id=>loc(i,'lab/'+id)
 const picks=[
  ['04-1','寫一個有回傳值的函數','Return a value from a function'],
@@ -10,31 +11,32 @@ const picks=[
  ['12-3','用 SciPy 解微分方程','Solve an ODE with SciPy']
 ]
 ---
+<header class="cover"><div class="preface">
+<h1><span>Python</span> {t('互動練習室','practice')}</h1>
+<p>{t('有些程式明明看得懂，關掉提示，卻連第一行都寫不出來。我整理了這些短題，想把寫 Python 的手感練回來。','I can read a piece of Python and still get stuck writing it from memory. I put these short exercises together to get back into practice.')}</p>
+
+<div class="calls"><a class="primary" href={lab('01-1')}>{t('寫第一題','Exercise 1')} <span>→</span></a><a class="line" href={lab('10-project')}>{t('直接做 Python 綜合題','Python project')}</a></div>
+</div><Sketch/></header>
 <div class="notebook">
 <div class="chapters">
-<header class="preface">
-<h1>{t('Python 互動練習室','Python practice')}</h1>
-<p>{t('有些程式明明看得懂，關掉提示，卻連第一行都寫不出來。我整理了這些短題，想把寫 Python 的手感練回來。','I can read a piece of Python and still get stuck writing it from memory. I put these short exercises together to get back into practice.')}</p>
-<p>{t('選一道題，先試試自己寫。卡住了可以切到 Practice 補完程式，或在 Learn 看另一個例子。','Pick a problem and start with a blank editor. If you get stuck, fill in the gaps in Practice or study a different example in Learn.')}</p>
-<div class="calls"><a class="primary" href={lab('01-1')}>{t('寫第一題','Try the first exercise')} <span>→</span></a><a class="line" href={lab('10-project')}>{t('直接做 Python 綜合題','Take the Python project')}</a></div>
-</header>
 <section id="course" class="course">
-<div class="headline"><h2>{t('目錄','Contents')}</h2><p>{t('126 題練習，14 份章測，2 份綜合挑戰','126 exercises, 14 quizzes and 2 projects')}</p></div>
+<div class="headline"><h2>{t('課程目錄','Contents')}</h2><p>{t('126 題練習，14 份章測，2 份綜合挑戰','126 exercises, 14 quizzes and 2 projects')}</p></div>
 {[0,1].map(stage=><section class="phase">
 <h3>{stage?t('熱飲降溫建模','Modelling heat loss'):t('Python 與科學編程','Scientific Python')}</h3>
 {chapters.filter(c=>stage?c.n>10:c.n<=10).map(c=><details id={'ch'+c.n} open={c.n===1}>
 <summary><span class="mono">{pad(c.n)}</span><b>{c.title[i]}</b></summary>
 <div class="inside">
-{c.lessons.map((l,j)=><a href={lab(pad(c.n)+'-'+(j+1))}><span class="mono">{c.n}.{j+1}</span>{l.title[i]}</a>)}
+{c.lessons.map((l,j)=><a href={lab(pad(c.n)+'-'+(j+1))}><span class="mono">{pad(c.n)}.{j+1}</span>{l.title[i]}</a>)}
 <a href={lab(pad(c.n)+'-quiz')}><span class="mono">{t('章測','Quiz')}</span>{c.quiz.title[i].replace(/^(章測|Quiz)\s*[·｜]\s*/,'')}</a>
 {c.capstone&&<a href={lab(pad(c.n)+'-project')}><span class="mono">{t('綜合','Final')}</span>{c.capstone.title[i].replace(/^(綜合挑戰|Capstone)\s*[·｜]\s*/,'')}</a>}
 </div></details>)}</section>)}
+<p class="method">{t('卡住了？切到 Practice 補完程式，或在 Learn 看另一個例子。','Stuck? Fill in the gaps in Practice or study a different example in Learn.')}</p>
 </section>
 </div>
 <aside class="margin">
-<section>
+<section class="experiment">
 <h2>{t('哪一杯涼得快？','Which cup cools faster?')}</h2>
-<p>{t('兩杯水各有 50 mL，起初都是 77 °C。移動時間軸，看看哪一分鐘的溫差最大。','Both cups start with 50 mL of water at 77 °C. Move the slider to find the minute when their temperatures differ most.')}</p>
+<p>{t('兩杯水各 50 mL，起初都是 77 °C。拖動圖上的虛線，找出溫差最大的一分鐘。','Both cups hold 50 mL of water at 77 °C. Drag the dashed line to find the largest temperature gap.')}</p>
 <Cup i={i} compact/>
 <a class="line" href={loc(i,'cooling')}>{t('第 11 章起，試算兩杯水的溫度','Model the temperatures in Chapter 11')} →</a>
 </section>

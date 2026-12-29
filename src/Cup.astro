@@ -7,21 +7,22 @@ const series=[cup.porcelain,cup.ps]
 <figure class="cup">
 {!compact&&<div class="cap"><b>{t('兩種杯的降溫曲線','Cooling in two cups')}</b><span class="tag">50 mL</span></div>}
 <svg id="chart" viewBox="0 0 462 245" role="img" aria-label={t('十分鐘後，瓷杯水溫約 52.9 度，聚苯乙烯杯約 50.3 度。','After ten minutes the porcelain cup reads about 52.9 °C and polystyrene 50.3 °C.')}>
-<text x="16" y="17">°C</text>
+<text x="34" y="17" text-anchor="end">°C</text>
+<path d={'M'+series[0].map((v,n)=>xx(n)+','+yy(v)).join('L')+'L'+series[1].map((v,n)=>xx(n)+','+yy(v)).reverse().join('L')+'Z'} fill="#ebb444" opacity=".32"/>
 {[80,70,60,50].map(v=><g><path d={'M48 '+yy(v)+'H428'} stroke="#d2d5ce" stroke-dasharray="3 4"/><text x="34" y={yy(v)+4} text-anchor="end">{v}</text></g>)}
-{[0,2,4,6,8,10].map(n=><g><path d={'M'+xx(n)+' 32V210'} stroke="#e3e4dd"/><text x={xx(n)} y="229" text-anchor="middle">{n}</text></g>)}
-<path d="M48 26V210H435" stroke="#777f7a" fill="none"/>
-<text x="449" y="244" text-anchor="end">min</text>
+{[0,2,4,6,8,10].map(n=><g><path d={'M'+xx(n)+' 32V210'} stroke="#dddcd5" stroke-dasharray="2 5"/><text x={xx(n)} y="229" text-anchor="middle">{n}</text></g>)}
+<path d="M48 26V210H435" stroke="#52627a" fill="none"/>
+<text x="237" y="242" text-anchor="middle">min</text>
 <g id="selected" transform="translate(428,0)" fill="none" stroke-width="1.5">
-<circle cy={yy(cup.porcelain[10])} r="7" stroke="#7a1e3a"/>
-<circle cy={yy(cup.ps[10])} r="7" stroke="#146956"/>
+<circle cy={yy(cup.porcelain[10])} r="7" stroke="#bf4529"/>
+<circle cy={yy(cup.ps[10])} r="7" stroke="#00796f"/>
 </g>
-<path id="trace" d="M428 26V210" stroke="#545950" stroke-dasharray="4 4"/>
-{series.map((s,j)=><g stroke={j?'#146956':'#7a1e3a'} stroke-width="2.6" fill="#fffefb">
+<path id="trace" d="M428 26V210" stroke="#253e61" stroke-width="1.4" stroke-dasharray="4 4"/>
+{series.map((s,j)=><g stroke={j?'#00796f':'#bf4529'} stroke-width="2.6" fill="#fffefb">
 <polyline fill="none" stroke-dasharray={j?'6 4':undefined} points={s.map((v,n)=>xx(n)+','+yy(v)).join(' ')}/>
 {s.map((v,n)=>j?<rect x={xx(n)-3} y={yy(v)-3} width="6" height="6"/>:<circle cx={xx(n)} cy={yy(v)} r="3.5"/>)}</g>)}
 </svg>
-<div class="legend"><span>● {t('瓷杯','Porcelain')} <b id="p">52.9°</b></span><span>■ {t('聚苯乙烯杯','Polystyrene')} <b id="s">50.3°</b></span><span>{t('相差','Gap')} <b id="diff">2.6 °C</b></span></div>
+<div class="legend"><span><small>● {t('瓷杯','Porcelain')} </small><b id="p">52.9°</b></span><span><small>■ {t('聚苯乙烯杯','Polystyrene')}</small><b id="s">50.3°</b></span><span><small>{t('溫差','Difference')}</small><b id="diff">2.6 °C</b></span></div>
 <label class="scrub"><span>{t('時間','Time')}</span><input type="range" min="0" max="10" value="10" id="minute" data-cups={JSON.stringify(series)}/><output for="minute">{t('10 分鐘','10 min')}</output></label>
 <figcaption><a href={loc(i,'frontier')+'#data'}>{t('圖表近似讀數 · Nóbrega 等（2020）','Digitised means · Nóbrega et al. (2020)')} ↗</a></figcaption>
 </figure>

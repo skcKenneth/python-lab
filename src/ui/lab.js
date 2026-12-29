@@ -27,11 +27,11 @@ const records=u.tasks.map(q=>({docs:['',q.starter,u.example],results:[null,null,
 const rec=()=>records[index],task=()=>u.tasks[index],result=()=>rec().results[mode]
 const blank=()=>placeholder(t('在這裏寫 Python…','Write Python here…'))
 const colours=syntaxHighlighting(HighlightStyle.define([
- {tag:[tags.keyword,tags.controlKeyword,tags.operatorKeyword],color:'#7a1e3a',fontWeight:'600'},
- {tag:[tags.number,tags.bool,tags.null,tags.literal],color:'#825317'},
- {tag:[tags.function(tags.variableName),tags.className,tags.typeName],color:'#225d73'},
- {tag:[tags.string,tags.regexp],color:'#126047'},
- {tag:tags.comment,color:'#65716c',fontStyle:'italic'},
+ {tag:[tags.keyword,tags.controlKeyword,tags.operatorKeyword],color:'#aa3728',fontWeight:'600'},
+ {tag:[tags.number,tags.bool,tags.null,tags.literal],color:'#875812'},
+ {tag:[tags.function(tags.variableName),tags.className,tags.typeName],color:'#224d93'},
+ {tag:[tags.string,tags.regexp],color:'#007064'},
+ {tag:tags.comment,color:'#5b7087',fontStyle:'italic'},
  {tag:tags.invalid,color:'#ac2214',textDecoration:'underline'}
 ]))
 const mark=r=>r.master?t('已掌握','Mastered'):r.pass?t('已完成','Completed'):''
@@ -53,15 +53,15 @@ function paint(){
  '<div id="details" '+(folded?'hidden':'')+' class="'+(hasInputs?'withinput':'')+'">',
  learn?'<div class="teach"><p>'+rich(u.body[i])+'</p><small>'+t('試改下方例子，再切回 Challenge 自己寫一次。','Edit the example, then try the problem in Challenge.')+'</small><details><summary>'+t('查看題目','View the problem')+'</summary><p class="prompt">'+rich(q.prompt[i])+'</p></details></div>':'<p class="prompt">'+rich(q.prompt[i])+'</p>',
  hasInputs?'<details class="input" '+(inputsOpen?'open':'')+'><summary>'+t('已載入的資料','Inputs already loaded')+'</summary><pre>'+text(q.setup)+'</pre></details>':'',
- '</div><div class="helps"><button id="help"></button><button id="show"></button><span class="muted"></span></div>',
+ '</div><div class="helps"><button id="help"></button><button id="show"></button><span class="muted"></span><button id="focus" aria-pressed="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M2 7V2H7M11 2H16V7M16 11V16H11M7 16H2V11"/></svg><b></b></button></div>',
  '<div id="clues"></div></div>',
- '<div class="desk"><section class="editorbox"><div class="panelhead"><b>'+(learn?'example.py':guided?'practice.py':'challenge.py')+'</b><small>Python 3</small></div><div id="code"></div>',
- '<div class="tools"><button class="primary" id="run"><svg width="10" height="12" aria-hidden="true" viewBox="0 0 10 12"><path d="M0 0L10 6L0 12Z" fill="currentColor"/></svg>'+t('執行','Run')+'</button>',
- !learn?'<button id="test">'+t('核對答案','Check answer')+'</button>':'','<button id="stop">'+t('停止','Stop')+'</button><small>Ctrl + Enter</small></div></section>',
- '<section class="result" tabindex="-1"><div class="panelhead"><b>'+t('結果','Results')+'</b><span id="mark"></span></div>',
+ '<div class="desk"><section class="editorbox"><div class="panelhead"><b><svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 5L1 10l5 5m8-10 5 5-5 5M12 2l-4 16"/></svg>'+(learn?'example.py':guided?'practice.py':'challenge.py')+'</b>',
+ '<div class="tools"><button class="primary" id="run" aria-keyshortcuts="Control+Enter Meta+Enter" title="Ctrl / ⌘ + Enter"><svg width="10" height="12" aria-hidden="true" viewBox="0 0 10 12"><path d="M0 0L10 6L0 12Z" fill="currentColor"/></svg>'+t('執行','Run')+'</button>',
+ !learn?'<button id="test">'+t('核對答案','Check answer')+'</button>':'','<button id="stop">'+t('停止','Stop')+'</button></div></div><div id="code"></div></section>',
+ '<section class="result" tabindex="-1"><div class="panelhead"><b><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M2 4l6 6-6 6m7-1h9"/></svg>'+t('結果','Results')+'</b><span id="mark"></span></div>',
  isChart&&mode?palettePanel(style,i):'',
  '<div id="feedback" role="status" aria-live="polite"></div></section></div>',
- '<div class="labfoot"><span>'+t('離開或重新整理前，記得複製想保留的程式。','Copy any code you want to keep before leaving or refreshing.')+'</span>',
+ '<div class="labfoot"><kbd>Ctrl + Enter</kbd><span>'+t('離開或重新整理前，記得複製想保留的程式。','Copy any code you want to keep before leaving or refreshing.')+'</span>',
  u.n>=11?'<a href="'+link('cooling/#notebook')+'">Notebook ↓</a>':'','</div>',
  '<div class="pager">'+(prev?'<a href="'+to(prev[0])+'">← '+text(prev[1][i])+'</a>':'<span></span>'),
  next?'<a href="'+to(next[0])+'">'+text(next[1][i])+' →</a>':'<a href="'+link('frontier/')+'">'+t('研究前沿','Research frontier')+' →</a>','</div>'
@@ -92,10 +92,21 @@ function paint(){
    $('fold').setAttribute('aria-expanded',String(!hide))
    $('fold').textContent=foldLabel(hide)
  }
- $('toeditor').onclick=()=>{editor.focus();$('code').scrollIntoView()}
+ function focusMode(enable){
+   $('workbench').classList.toggle('focused',enable)
+   $('focus').setAttribute('aria-pressed',String(enable))
+   $('focus').querySelector('b').textContent=enable?t('顯示題目','Show problem'):t('專心寫程式','Focus on code')
+ }
+ focusMode(r.focused??false)
+ $('focus').onclick=()=>{
+   focusMode(r.focused=!r.focused)
+   if(r.focused)editor.focus()
+   document.querySelector('.question').scrollIntoView({block:'start'})
+ }
+ $('toeditor').onclick=()=>{editor.focus();document.querySelector('.editorbox').scrollIntoView()}
  $('toresult').onclick=()=>{const pane=document.querySelector('.result');pane.focus();pane.scrollIntoView()}
- $('help').onclick=()=>{if(r.level>=2){r.visible=!r.visible}else{r.level++;r.visible=true}r.used=true;showHelp()}
- $('show').onclick=()=>{r.reveal=!r.reveal;r.used=true;showHelp()}
+ $('help').onclick=()=>{if(r.focused)focusMode(r.focused=false);if(r.level>=2){r.visible=!r.visible}else{r.level++;r.visible=true}r.used=true;showHelp()}
+ $('show').onclick=()=>{if(r.focused)focusMode(r.focused=false);r.reveal=!r.reveal;r.used=true;showHelp()}
  $('run').onclick=()=>execute('run')
  if($('test'))$('test').onclick=()=>execute('test')
  $('stop').onclick=()=>stop()
@@ -141,10 +152,10 @@ function feedback(){
  const out=$('feedback'),d=result(),r=rec(),q=task()
  $('mark').textContent=mark(r)
  document.querySelectorAll('[data-task]').forEach(b=>{const v=records[+b.dataset.task];b.textContent=variant(+b.dataset.task)+(v.master?' ★':v.pass?' ✓':'')})
- $('run').disabled=!!busy;$('stop').disabled=!busy
+ $('run').disabled=!!busy;$('stop').disabled=!busy;$('stop').hidden=!busy;$('run').hidden=!!busy
  if($('test'))$('test').disabled=!!busy
  if(busy){out.innerHTML='<div class="loading">'+(busy==='running'?t('程式執行中…','Running…'):t('載入 Python 及所需套件，首次執行需時較長…','Loading Python and packages. The first run takes longer…'))+'</div>';return}
- if(!d||d.stopped){out.innerHTML='<p class="muted">'+(d?t('已停止，草稿仍在。','Stopped. Your draft is unchanged.'):t('按「執行」試跑程式。','Run your code to see the output.'))+'</p>';return}
+ if(!d||d.stopped){out.innerHTML='<p class="muted">'+(d?t('已停止，草稿仍在。','Stopped. Your draft is unchanged.'):t('執行後，輸出會在這裏顯示。','Your output will appear here.'))+'</p>';return}
  const err=d.error||d.fatal,good=d.passed&&!d.stale
  const message=d.stale?t('程式已修改，以下為上次結果。','Code edited. Previous output below.'):d.fatal?t('載入失敗或執行逾時。請重試。','Load failure or timeout. Try again.'):err?t('請檢查程式','Check your code'):good?t('指定測試通過','Checks passed'):d.sample?t('示範圖 · 非本題答案','Sample plot · not an answer'):t('執行完成','Run finished')
  let h='<strong class="'+(d.stale?'muted':err?'error':'ok')+'">'+message+'</strong>'

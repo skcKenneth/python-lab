@@ -1,0 +1,87 @@
+---
+const lines=Array.from({length:5},(_,i)=>i)
+const rings=Array.from({length:13},(_,i)=>i)
+---
+<svg class="sketch" viewBox="0 0 570 294" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <pattern id="quad" width="15" height="15" patternUnits="userSpaceOnUse">
+   <path d="M15 0H0V15" stroke="#638472" opacity=".4" stroke-width=".78"/>
+  </pattern>
+  <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+   <path d="M-1 1L1 -1M0 4L4 0M3 5L5 3" stroke="#16385c" stroke-width=".7" opacity=".65"/>
+  </pattern>
+  <radialGradient id="fade"><stop offset=".4" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+  <mask id="vignette"><ellipse cx="281" cy="146" rx="290" ry="153" fill="url(#fade)"/></mask>
+  <linearGradient id="paper" x2="1" y2=".15">
+   <stop stop-color="#f5f0e0"/><stop offset=".23" stop-color="#fffdf6"/><stop offset=".91" stop-color="#fdfaf1"/><stop offset="1" stop-color="#e3dfcf"/>
+  </linearGradient>
+  <linearGradient id="glaze" x2="1" y2=".1">
+   <stop stop-color="#e6f7f0"/><stop offset=".27" stop-color="#fffdf3"/><stop offset=".69" stop-color="#b3e1d4"/><stop offset="1" stop-color="#68b8ab"/>
+  </linearGradient>
+  <path id="spread" d="M0 2Q92 -13 168 3Q214 -9 331 0L332 206Q240 197 168 210Q118 195 0 207Z"/>
+ </defs>
+ <path d="M0 0H570V294H0Z" mask="url(#vignette)" fill="url(#quad)"/>
+ <g stroke-linejoin="round" stroke-linecap="round" stroke="#142e4c">
+  <g transform="matrix(1 -.158 .45 .79 37 83)">
+   <use href="#spread" transform="translate(11 30)" fill="#536657" opacity=".12"/>
+   <use href="#spread" transform="translate(6 24)" fill="url(#hatch)" opacity=".65" stroke="none"/>
+   <path d="M-8 6L338 6L340 224Q251 216 176 231L159 230Q116 215 -8 226Z" fill="#183d64" stroke-width="2.3"/>
+   <path d="M-3 14L335 13V219Q260 210 172 226H162Q101 212 -3 221Z" stroke="#ecdcab" stroke-dasharray="3 4"/>
+   <use href="#spread" transform="translate(0 12)" fill="#ded7c4" stroke-width="1.7"/>
+   {lines.map(k=><use href="#spread" transform={'translate(0 '+(10-2*k)+')'} stroke="#696854" stroke-width=".65" fill="#fff9e9"/>)}
+   <path d="M0 2Q92 -13 168 3V210Q118 195 0 207Z" fill="url(#paper)" stroke-width="1.4"/>
+   <path d="M168 3Q214 -9 331 0L332 206Q240 197 168 210Z" fill="#fffdf5" stroke-width="1.4"/>
+   <path d="M168 5L176 2L178 206L168 210Z" fill="#ccd1bc" opacity=".42" stroke="none"/>
+   {rings.map(n=><g stroke="#628d8b" opacity=".32" stroke-width=".8">
+    <path d={'M9 '+(19+n*14)+'q82 -10 151 0'}/>
+    <path d={'M178 '+(19+n*14)+'q52 -10 144 -5'}/>
+   </g>)}
+   <path d="M22 0V203" stroke="#b76c63" opacity=".5"/>
+   <path d="M116 207Q119 224 111 248L119 242L125 247Q132 220 128 207Z" fill="#df5837" stroke="#ad371f"/>
+   <g font-family="Code,monospace" font-size="11" fill="#1e3a59" stroke="none">
+    <text x="30" y="17" font-size="10.5">from math import exp</text>
+    <text x="31" y="40" fill="#bd4023">def <tspan fill="#184f43">cool(t, k):</tspan></text>
+    <text x="43" y="68">a = 25</text><text x="43" y="82">b = 77 - a</text>
+    <text x="43" y="110" fill="#bd4023">return <tspan fill="#184f43">(a +</tspan></text>
+    <text x="53" y="124">b * exp(-k*t))</text>
+    <text x="31" y="166" fill="#42786d"># T(0) = 77</text>
+   </g>
+   <path d="M29 21q39 -2 118 0" stroke="#eba833" stroke-width="1.5" opacity=".7"/>
+   <g font-family="Georgia,serif" font-style="italic" fill="#204837" stroke="none">
+    <text x="194" y="42" font-size="17">T = T<tspan font-size="11" dy="4">a</tspan><tspan dy="-4"> + ΔT e</tspan><tspan font-size="12" dy="-8">−kt</tspan></text>
+    <text x="192" y="79" font-size="14">T</text><text x="309" y="166" font-size="14">t</text>
+   </g>
+   <path d="M209 64L209 151L315 151M206 69L209 63L212 69M310 148L316 151L310 154" stroke-width="1.7"/>
+   <path d="M209 74Q238 136 310 135" stroke="#c14226" stroke-width="2.1"/>
+   <path d="M209 74Q244 111 310 114" stroke="#008173" stroke-width="2" stroke-dasharray="5 4"/>
+   {[[209,74],[222,89],[242,101],[264,109],[288,113],[309,114]].map(([x,y])=><circle cx={x} cy={y} r="2.4" fill="#faf8ec"/>)}
+   <path d="M219 179Q251 171 292 176M221 183Q252 177 268 179" stroke="#a68c54" stroke-width="1.3"/>
+  </g>
+  <g transform="translate(464 99)">
+   <ellipse cx="18" cy="13" rx="84" ry="30" fill="url(#hatch)" stroke="none" opacity=".48"/>
+   <ellipse cy="6" rx="75" ry="29" fill="#72b7a8" stroke-width="1.7"/>
+   <ellipse cy="2" rx="76" ry="29" fill="#fffdf5" stroke-width="1.6"/>
+   <ellipse cy="3" rx="62" ry="21" stroke="#68897b" fill="#e6eade"/>
+   <ellipse cx="7" cy="4" rx="49" ry="17" fill="url(#hatch)" opacity=".65"/>
+   <path d="M36 -51C92 -74 82 -11 34 -14L36 -22C68 -23 76 -59 39 -42Z" fill="url(#glaze)" stroke-width="2"/>
+   <path d="M-45 -57Q-42 -10 -28 5C-20 15 20 16 30 5Q43 -9 45 -57Z" fill="url(#glaze)" stroke-width="1.9"/>
+   <path d="M15 10Q37 -24 27 -46L44 -55Q40 -4 28 4Z" fill="url(#hatch)" opacity=".48" stroke="none"/>
+   <path d="M-42 -44C-21 -27 24 -29 42 -44M-41 -39C-21 -22 23 -24 42 -39" stroke="#00736e" stroke-width="2"/>
+   <ellipse cy="-57" rx="45" ry="15" fill="#fffef7" stroke-width="1.8"/>
+   <ellipse cy="-56" rx="39" ry="11" fill="#5e7867"/>
+   <path d="M-37 -53C-32 -63 27 -65 37 -53C26 -42 -25 -42 -37 -53Z" fill="#955936" stroke="#5f4931"/>
+   <path d="M-29 -54Q-19 -59 -5 -58M15 -50l8 -1" stroke="#ebc898" stroke-width="1.7"/>
+   <path d="M-13 -68C-29 -87 3 -80 -12 -97M1 -65C-12 -78 16 -84 5 -94M16 -69Q12 -74 19 -81" stroke="#668677" opacity=".83" stroke-width="1.45"/>
+  </g>
+  <g transform="translate(330 260) rotate(-21)">
+   <path d="M0 3L34 -4H208Q224 0 215 9L33 14Z" fill="#153756" stroke="none" opacity=".14"/>
+   <path d="M0 0L28 -8H211Q225 0 211 8H28Z" fill="#06796c" stroke-width="1.8"/>
+   <path d="M0 0L27 -8L30 0L27 8Z" fill="#f5be63"/>
+   <path d="M1 0L10 -2V2Z" fill="#182f25"/>
+   <path d="M31 -4H204" stroke="#92b2a0" stroke-width="2"/>
+   <path d="M31 4H206" stroke="#114457" stroke-width="3"/>
+   <path d="M190 -8H202V8H190Z" fill="#f6bf4f"/><path d="M193 -7V7M198 -7V7" stroke="#845934"/>
+   <path d="M203 -8H211Q225 0 211 8H203Z" fill="#d54e2c"/>
+  </g>
+ </g>
+</svg>

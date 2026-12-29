@@ -23,12 +23,16 @@ async function page(width,path,name){
 try{
  for(const width of [1366,390,768,320,820]){
   await page(width,'zh/','home')
+  assert.ok(await p.locator('.sketch').isVisible())
+  assert.ok((await p.locator('#ch1 summary').boundingBox()).y<820)
   await p.locator('#chart').scrollIntoViewIfNeeded()
   const rect=await p.locator('#chart').boundingBox()
   await p.touchscreen.tap(rect.x+rect.width*.514,rect.y+rect.height*.45)
   await p.waitForFunction(()=>document.querySelector('#minute').value==='5')
   assert.equal(await p.innerText('#diff'),'2.7 °C')
   await page(width,'zh/lab/10-2/','task')
+  assert.ok(await p.locator('#run').isVisible())
+  assert.ok(await p.locator('#stop').isHidden())
   if(width<776){
    assert.ok((await p.locator('#toeditor').boundingBox()).y<480)
    await p.tap('#fold')
@@ -43,6 +47,17 @@ try{
    assert.ok(await p.locator('.result').evaluate(el=>el.getBoundingClientRect().top<innerHeight))
   }
   await page(width,'lab/01-1/','editor')
+  if(width>775){
+   await p.click('.cm-content')
+   await p.keyboard.insertText('print(23)')
+   await p.click('#focus')
+   assert.ok(await p.locator('#details').isHidden())
+   await p.click('#language')
+   assert.equal(await p.getAttribute('#focus','aria-pressed'),'true')
+   await p.click('#focus')
+   assert.ok(await p.locator('#details').isVisible())
+   assert.match(await p.innerText('.cm-content'),/23/)
+  }
   await page(width,'','english')
   await page(width,'zh/studio/','palette')
  }
