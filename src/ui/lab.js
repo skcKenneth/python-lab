@@ -3,6 +3,8 @@ import {EditorState, Compartment} from '@codemirror/state'
 import {indentWithTab} from '@codemirror/commands'
 import {basicSetup} from 'codemirror'
 import {python} from '@codemirror/lang-python'
+import {HighlightStyle,syntaxHighlighting} from '@codemirror/language'
+import {tags} from '@lezer/highlight'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
 import {Engine} from './engine.js'
@@ -24,57 +26,74 @@ const style={width:89,font:9,line:1.1,palette:0}
 const records=u.tasks.map(q=>({docs:['',q.starter,u.example],results:[null,null,null],level:0,used:false,pass:false,master:false}))
 const rec=()=>records[index],task=()=>u.tasks[index],result=()=>rec().results[mode]
 const blank=()=>placeholder(t('在這裏寫 Python…','Write Python here…'))
-const kind=()=>u.kind==='quiz'?t('章末測驗','Chapter quiz'):u.kind==='project'?t('綜合挑戰','Project'):t('技能練習','Exercise')
+const colours=syntaxHighlighting(HighlightStyle.define([
+ {tag:[tags.keyword,tags.controlKeyword,tags.operatorKeyword],color:'#7a1e3a',fontWeight:'600'},
+ {tag:[tags.number,tags.bool,tags.null,tags.literal],color:'#825317'},
+ {tag:[tags.function(tags.variableName),tags.className,tags.typeName],color:'#225d73'},
+ {tag:[tags.string,tags.regexp],color:'#126047'},
+ {tag:tags.comment,color:'#65716c',fontStyle:'italic'},
+ {tag:tags.invalid,color:'#ac2214',textDecoration:'underline'}
+]))
 const mark=r=>r.master?t('已掌握','Mastered'):r.pass?t('已完成','Completed'):''
 const variant=k=>k===0?t('原題','Original'):t('新題 ','Variant ')+k
 function paint(){
  const q=task(),r=rec(),learn=mode===2,guided=mode===1
  document.title=u.title[i]+' · Python Lab'
  const prev=outline[pos-1],next=outline[pos+1]
+ const folded=r.folded?.[mode]||false
+ const foldLabel=hidden=>learn?(hidden?t('顯示講解','Show notes'):t('收起講解','Hide notes')):(hidden?t('顯示題意','Show prompt'):t('收起題意','Hide prompt'))
+ const hasInputs=!learn&&q.setup
+ const inputsOpen=r.inputsOpen??(hasInputs&&(!matchMedia('(max-width:775px)').matches||q.setup.split('\n').length<=4))
  const html=[
- '<div class="trail"><a href="'+link()+'#ch'+u.n+'">'+t('課程目錄','Course')+'</a><span> / </span><select id="jump" aria-label="'+t('跳至課節','Jump to lesson')+'">'+outline.map(([id,name])=>'<option value="'+id+'" '+(id===u.id?'selected':'')+'>'+text(id+'  '+name[i])+'</option>').join('')+'</select></div>',
- '<div class="labtitle"><h1>'+text(u.title[i])+'</h1><div class="tabs">'+modes.map((m,j)=>'<button data-mode="'+j+'" aria-pressed="'+(mode===j)+'">'+m+'</button>').join('')+'</div></div>',
- '<div class="question"><div class="questionbar"><span class="mono">'+kind()+'　/　'+u.id+'</span>',
+ '<div class="labtitle"><div class="trail"><a href="'+link()+'#ch'+u.n+'">'+t('目錄','Contents')+'</a><span>/</span><select id="jump" aria-label="'+t('跳至課節','Jump to lesson')+'">'+outline.map(([id,name])=>'<option value="'+id+'" '+(id===u.id?'selected':'')+'>'+text(id+'  '+name[i])+'</option>').join('')+'</select></div>',
+ '<div class="tabs">'+modes.map((m,j)=>'<button data-mode="'+j+'" aria-pressed="'+(mode===j)+'">'+m+'</button>').join('')+'</div></div>',
+ '<div class="question"><div class="questionbar"><h1>'+text(q.title[i])+'</h1>',
  u.tasks.length>1?'<div class="variants">'+records.map((v,k)=>'<button data-task="'+k+'" aria-pressed="'+(index===k)+'">'+variant(k)+(v.master?' ★':v.pass?' ✓':'')+'</button>').join('')+'</div>':'',
- '</div>',
- '<h2>'+text(q.title[i])+'</h2><button id="fold" class="compactnav" aria-expanded="true">'+t('收起題意','Hide prompt')+'</button><div id="details"><p class="prompt">'+rich(q.prompt[i])+'</p>',
- learn?'<div class="teach"><b>'+t('概念與例子','Concepts & example')+'</b><p>'+rich(u.body[i])+'</p>'+t('下方編輯器是獨立例子。切回 Challenge，試寫自己的解法。','The editor below holds a separate example. Return to Challenge to write your own solution.')+'</div>':'',
- !learn&&q.setup?'<details class="input" open><summary>'+t('題目已提供的輸入 · 自動載入','Provided inputs · loaded automatically')+'</summary><pre>'+text(q.setup)+'</pre></details>':'',
- '</div><div class="helps"><button id="help">'+t('提示','Hints')+' '+Math.min(r.level,2)+'/2</button><button id="show">'+t('參考解答','Solution')+'</button><span class="muted">'+(r.used?t('本題已用輔助','Assistance used'):t('本題未用輔助','No assistance used'))+'</span></div>',
+ '</div><div class="compactnav"><button id="fold" aria-controls="details" aria-expanded="'+!folded+'">'+foldLabel(folded)+'</button><button id="toeditor">'+t('寫程式','Editor')+' ↓</button><button id="toresult">'+t('看結果','Results')+' ↓</button></div>',
+ '<div id="details" '+(folded?'hidden':'')+' class="'+(hasInputs?'withinput':'')+'">',
+ learn?'<div class="teach"><p>'+rich(u.body[i])+'</p><small>'+t('試改下方例子，再切回 Challenge 自己寫一次。','Edit the example, then try the problem in Challenge.')+'</small><details><summary>'+t('查看題目','View the problem')+'</summary><p class="prompt">'+rich(q.prompt[i])+'</p></details></div>':'<p class="prompt">'+rich(q.prompt[i])+'</p>',
+ hasInputs?'<details class="input" '+(inputsOpen?'open':'')+'><summary>'+t('已載入的資料','Inputs already loaded')+'</summary><pre>'+text(q.setup)+'</pre></details>':'',
+ '</div><div class="helps"><button id="help"></button><button id="show"></button><span class="muted"></span></div>',
  '<div id="clues"></div></div>',
- '<div class="compactnav"><button id="toeditor">'+t('編輯器','Editor')+'</button> <button id="toresult">'+t('結果','Results')+'</button></div><div class="desk"><section class="editorbox"><div class="panelhead"><b><span class="dot"></span> '+(learn?'example.py':guided?'practice.py':'challenge.py')+'</b><small>Python 3</small></div><div id="code"></div>',
- '<div class="tools"><button class="primary" id="run">▷　'+t('執行','Run')+'</button>',
- !learn?'<button id="test">'+t('核對答案','Check answer')+'</button>':'','<button id="stop">'+t('停止','Stop')+'</button><small>Ctrl ↵</small></div></section>',
- '<section class="result"><div class="panelhead"><b>'+t('結果','Results')+'</b><span id="mark"></span></div>',
+ '<div class="desk"><section class="editorbox"><div class="panelhead"><b>'+(learn?'example.py':guided?'practice.py':'challenge.py')+'</b><small>Python 3</small></div><div id="code"></div>',
+ '<div class="tools"><button class="primary" id="run"><svg width="10" height="12" aria-hidden="true" viewBox="0 0 10 12"><path d="M0 0L10 6L0 12Z" fill="currentColor"/></svg>'+t('執行','Run')+'</button>',
+ !learn?'<button id="test">'+t('核對答案','Check answer')+'</button>':'','<button id="stop">'+t('停止','Stop')+'</button><small>Ctrl + Enter</small></div></section>',
+ '<section class="result" tabindex="-1"><div class="panelhead"><b>'+t('結果','Results')+'</b><span id="mark"></span></div>',
  isChart&&mode?palettePanel(style,i):'',
  '<div id="feedback" role="status" aria-live="polite"></div></section></div>',
- '<div class="labfoot"><span>'+t('自由跳章。離頁或重新整理後，本次練習會清空。','Skip freely. Leaving or refreshing clears this exercise.')+'</span>',
+ '<div class="labfoot"><span>'+t('離開或重新整理前，記得複製想保留的程式。','Copy any code you want to keep before leaving or refreshing.')+'</span>',
  u.n>=11?'<a href="'+link('cooling/#notebook')+'">Notebook ↓</a>':'','</div>',
  '<div class="pager">'+(prev?'<a href="'+to(prev[0])+'">← '+text(prev[1][i])+'</a>':'<span></span>'),
  next?'<a href="'+to(next[0])+'">'+text(next[1][i])+' →</a>':'<a href="'+link('frontier/')+'">'+t('研究前沿','Research frontier')+' →</a>','</div>'
  ]
  const top=scrollY
+ const oldStyles=document.querySelector('#styles details')?.open
  if(editor)editor.destroy()
  $('workbench').innerHTML=html.join('')
+ if(oldStyles&&document.querySelector('#styles details'))document.querySelector('#styles details').open=true
  $('jump').onchange=e=>location.href=to(e.target.value)
  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>change(index,+b.dataset.mode))
  document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>change(+b.dataset.task,0))
  editor=new EditorView({parent:$('code'),state:EditorState.create({doc:r.docs[mode],extensions:[
    keymap.of([{key:'Mod-Enter',run:()=>{if(!busy)execute('run');return true}},indentWithTab]),
-   basicSetup,python(),hints.of(blank()),EditorView.lineWrapping,EditorView.contentAttributes.of({'aria-label':t('Python 編輯器','Python editor'),spellcheck:'false',autocapitalize:'off'}),
+   basicSetup,python(),colours,hints.of(blank()),EditorView.lineWrapping,EditorView.contentAttributes.of({'aria-label':t('Python 編輯器','Python editor'),spellcheck:'false',autocapitalize:'off'}),
    EditorView.updateListener.of(e=>{if(e.docChanged){
       r.docs[mode]=e.state.doc.toString()
       if(result()){result().stale=true;feedback()}
       if(isChart&&mode&&r.docs[mode].trim())preview(false,720)
    }})
  ]})})
+ const inputs=document.querySelector('.input')
+ if(inputs)inputs.ontoggle=()=>{r.inputsOpen=inputs.open}
  $('fold').onclick=()=>{
    const hide=$('details').hidden=!$('details').hidden
+   r.folded??=[]
+   r.folded[mode]=hide
    $('fold').setAttribute('aria-expanded',String(!hide))
-   $('fold').textContent=hide?t('顯示題意','Show prompt'):t('收起題意','Hide prompt')
+   $('fold').textContent=foldLabel(hide)
  }
  $('toeditor').onclick=()=>{editor.focus();$('code').scrollIntoView()}
- $('toresult').onclick=()=>document.querySelector('.result').scrollIntoView()
+ $('toresult').onclick=()=>{const pane=document.querySelector('.result');pane.focus();pane.scrollIntoView()}
  $('help').onclick=()=>{if(r.level>=2){r.visible=!r.visible}else{r.level++;r.visible=true}r.used=true;showHelp()}
  $('show').onclick=()=>{r.reveal=!r.reveal;r.used=true;showHelp()}
  $('run').onclick=()=>execute('run')
@@ -95,7 +114,7 @@ function showHelp(){
  const r=rec(),q=task()
  $('help').textContent=r.level===2&&r.visible?t('收起提示','Hide hints'):t('提示 ','Hints ')+r.level+'/2'
  $('show').textContent=r.reveal?t('收起解答','Hide solution'):t('參考解答','Solution')
- document.querySelector('.helps span').textContent=r.used?t('本題已用輔助','Assistance used'):t('本題未用輔助','No assistance used')
+ document.querySelector('.helps span').textContent=r.used?t('本題已用輔助','Assistance used'):t('未用提示或框架','No hints or scaffold used')
  $('clues').innerHTML=(r.visible?q.hints.slice(0,r.level).map((h,j)=>'<p><b>'+(j+1)+'　</b>'+rich(h[i])+'</p>').join(''):'')+(r.reveal?'<pre>'+text(q.solution)+'</pre>':'')
 }
 function stop(){
@@ -125,7 +144,7 @@ function feedback(){
  $('run').disabled=!!busy;$('stop').disabled=!busy
  if($('test'))$('test').disabled=!!busy
  if(busy){out.innerHTML='<div class="loading">'+(busy==='running'?t('程式執行中…','Running…'):t('載入 Python 及所需套件，首次執行需時較長…','Loading Python and packages. The first run takes longer…'))+'</div>';return}
- if(!d||d.stopped){out.innerHTML='<p class="muted">'+(d?t('已停止，草稿仍在。','Stopped. Your draft is unchanged.'):t('按「執行」查看輸出。','Run your code to see the output.'))+'</p>';return}
+ if(!d||d.stopped){out.innerHTML='<p class="muted">'+(d?t('已停止，草稿仍在。','Stopped. Your draft is unchanged.'):t('按「執行」試跑程式。','Run your code to see the output.'))+'</p>';return}
  const err=d.error||d.fatal,good=d.passed&&!d.stale
  const message=d.stale?t('程式已修改，以下為上次結果。','Code edited. Previous output below.'):d.fatal?t('載入失敗或執行逾時。請重試。','Load failure or timeout. Try again.'):err?t('請檢查程式','Check your code'):good?t('指定測試通過','Checks passed'):d.sample?t('示範圖 · 非本題答案','Sample plot · not an answer'):t('執行完成','Run finished')
  let h='<strong class="'+(d.stale?'muted':err?'error':'ok')+'">'+message+'</strong>'
@@ -136,13 +155,13 @@ function feedback(){
    if(tips)h+='<p>'+tips[i+1]+'</p>'
    h+='<pre class="error">'+text(err.split('File "exercise.py"').at(-1).replace(/^, line/,'line').slice(-1200))+'</pre>'
  }
- if(d.text)h+='<pre>'+text(d.text)+'</pre>'
- if(d.cut)h+='<small>'+t('輸出過長，只顯示開頭。','Output truncated.')+'</small>'
  for(const [ext,bytes] of Object.entries(d.images||{})){
    const url=URL.createObjectURL(new Blob([bytes],{type:{png:'image/png',svg:'image/svg+xml',pdf:'application/pdf'}[ext]}));urls.push(url)
    if(ext==='png')h+='<img class="plot" alt="'+t('Python 繪圖預覽','Python plot preview')+'" src="'+url+'"/>'
    h+='<a class="save" download="figure.'+ext+'" href="'+url+'">'+ext.toUpperCase()+(d.verifiedFile===ext?t(' · 已核對原檔',' · checked file'):ext==='png'?' · 145 dpi':'')+' ↓</a>'
  }
+ if(d.text)h+='<pre>'+text(d.text)+'</pre>'
+ if(d.cut)h+='<small>'+t('輸出過長，只顯示開頭。','Output truncated.')+'</small>'
  if(!d.text&&!err&&!d.images?.png&&!good)h+='<p>'+t('沒有文字輸出。試用 print() 或核對答案。','No printed output. Try print() or check your answer.')+'</p>'
  if(good&&q.review)h+='<div class="note"><b>'+t('還需自查','Self-check')+'</b><p>'+rich(q.review[i])+'</p></div>'
  if(good&&records.length===3&&!records.some(a=>a.master)){

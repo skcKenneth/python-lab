@@ -30,5 +30,5 @@ export function palettePanel(s,i){
  const t=(z,e)=>i?e:z
  const range=(name,label,min,max,step)=>'<label>'+label+'<input name="'+name+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+s[name]+'"><output>'+s[name]+'</output></label>'
  return '<div id="styles">'+range('width',t('圖寬 mm','Width mm'),70,183,1)+range('font',t('字級 pt','Text pt'),6,14,1)+range('line',t('線寬 pt','Line pt'),0.5,3,0.1)+
- '<label>'+t('線色','Strokes')+'<select name="palette">'+palettes.map((p,j)=>'<option value="'+j+'" '+(j===s.palette?'selected':'')+'>'+p[i]+'</option>').join('')+'</select></label><small>'+t('配色按白底加深。移動控制項後才套用預覽設定。核對時以手寫程式為準。','Strokes adjusted for white. Move a control to style the preview. Checks use your code.')+'</small><details open><summary>'+t('對應的 Python 設定','Matching Python settings')+'</summary><pre id="styletxt">'+styleBlock(s)+'</pre></details></div>'
+ '<label>'+t('線色','Strokes')+'<select name="palette">'+palettes.map((p,j)=>'<option value="'+j+'" '+(j===s.palette?'selected':'')+'>'+p[i]+'</option>').join('')+'</select></label><small>'+t('調整只影響預覽。核對答案時用你寫的設定。','Controls change the preview. Checks use your own settings.')+'</small><details><summary>'+t('對應的 Python 設定','Matching Python settings')+'</summary><pre id="styletxt">'+styleBlock(s)+'</pre></details></div>'
 }
