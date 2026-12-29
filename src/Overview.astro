@@ -1,0 +1,22 @@
+---
+import {chapters,pad,loc} from './catalog.mjs'
+import Cup from './Cup.astro'
+const {i}=Astro.props,t=(zh,en)=>i?en:zh,lab=id=>loc(i,'lab/'+id)
+---
+<section class="hero"><div class="lead">
+<p class="eyebrow">Kenneth Cheng　/　{t('計算與建模','Computing & modelling')}</p>
+<h1>{t('從 Python','From Python')}<br/>{t('到','to ')}<em>{t('數學建模','modelling')}</em></h1>
+<p class="intro">{t('從空白編輯器寫出第一個函數，逐步學會分析數據、繪製科研圖表，再用兩杯熱水檢驗你的模型。','Start with a blank editor. Write functions, plot observations and test a mathematical model against two cups of cooling water.')}</p>
+<div class="calls"><a class="primary" href={lab('01-1')}>{t('開始第一題','Start practising')} <span>→</span></a><a class="line" href="#course">{t('瀏覽 14 章','Browse 14 chapters')} ↓</a></div>
+</div><Cup i={i}/></section>
+<section id="course" class="course"><div class="headline"><h2>{t('課程目錄','Course outline')}</h2><p>{t('126 道練習　/　14 份章測　/　2 份綜合挑戰','126 exercises　/　14 quizzes　/　2 projects')}</p></div>
+{[0,1].map(stage=><div class="phase">
+<div><span class="mono">0{stage+1}　/　{stage?'MODEL':'PYTHON'}</span><h3>{stage?t('熱飲降溫建模','Modelling heat loss'):t('Python 科學編程','Scientific Python')}</h3><p>{stage?t('推導方程、估計參數，再用保留的數據檢查預測。','Derive an equation, estimate its parameters and test predictions on held-out data.'):t('由變量、迴圈和函數開始，學習處理數據和設定科研圖表。','Go from variables, loops and functions to working with data and designing figures.')}</p><a class="line" href={lab(stage?'14-project':'10-project')}>{t('直接挑戰','Try the project')} ↗</a></div>
+<div>{chapters.filter(c=>stage?c.n>10:c.n<=10).map(c=><details id={'ch'+c.n} open={c.n===1}>
+<summary><span class="mono">{pad(c.n)}</span><b>{c.title[i]}</b><span class="muted">{t('9 題','9 tasks')}</span></summary>
+<div class="inside"><p>{c.intro[i]}</p>
+{c.lessons.map((l,j)=><a href={lab(pad(c.n)+'-'+(j+1))}><span class="mono">{pad(c.n)}.{j+1}</span>{l.title[i]}<span>→</span></a>)}
+<a href={lab(pad(c.n)+'-quiz')}><span class="mono">{t('章測','Quiz')}</span>{c.quiz.title[i]}<span>→</span></a>
+{c.capstone&&<a href={lab(pad(c.n)+'-project')}><span class="mono">{t('綜合','Final')}</span>{c.capstone.title[i]}<span>→</span></a>}
+</div></details>)}</div></div>)}
+</section>

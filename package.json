@@ -1,0 +1,32 @@
+{
+  "name": "python-lab",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "runtime": "node scripts/runtime.mjs",
+    "dev": "npm run runtime && astro dev",
+    "build": "npm run runtime && astro build",
+    "test": "node scripts/audit.mjs",
+    "test:web": "node scripts/browser.mjs"
+  },
+  "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.0",
+    "@fontsource-variable/ibm-plex-sans": "^5.2.5",
+    "@fontsource/ibm-plex-mono": "^5.2.5",
+    "astro": "7.5.2",
+    "codemirror": "^6.0.1",
+    "katex": "0.18.2",
+    "pyodide": "314.0.6"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.59.1"
+  },
+  "overrides": {
+    "css-what": "8.1.0",
+    "domutils": "4.1.0"
+  }
+}

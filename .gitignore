@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+public/engine/
+reports/
+.release/
+__pycache__/
+.ipynb_checkpoints/
+*.log
+.env*
+scripts/cooling-proof-*.png

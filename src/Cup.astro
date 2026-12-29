@@ -1,0 +1,36 @@
+---
+import {cup,loc} from './catalog.mjs'
+const {i}=Astro.props,t=(zh,en)=>i?en:zh
+const xx=n=>48+n*38,yy=v=>32+(80-v)*5.2
+const series=[cup.porcelain,cup.ps]
+---
+<figure class="cup">
+<div class="cap"><span class="mono">FIG. 01</span><b>{t('兩種杯的降溫曲線','Cooling in two cups')}</b><span class="tag">50 mL</span></div>
+<svg id="chart" viewBox="0 0 462 245" role="img" aria-label={t('十分鐘後，瓷杯水溫約 52.9 度，聚苯乙烯杯約 50.3 度。','After ten minutes the porcelain cup reads about 52.9 °C and polystyrene 50.3 °C.')}>
+<text x="16" y="17">°C</text>
+{[80,70,60,50].map(v=><g><path d={'M48 '+yy(v)+'H428'} stroke="#d2d5ce" stroke-dasharray="3 4"/><text x="34" y={yy(v)+4} text-anchor="end">{v}</text></g>)}
+{[0,2,4,6,8,10].map(n=><g><path d={'M'+xx(n)+' 32V210'} stroke="#e3e4dd"/><text x={xx(n)} y="229" text-anchor="middle">{n}</text></g>)}
+<path d="M48 26V210H435" stroke="#777f7a" fill="none"/>
+<text x="449" y="244" text-anchor="end">min</text>
+<path id="trace" d="M428 26V210" stroke="#545950" stroke-dasharray="4 4"/>
+{series.map((s,j)=><g stroke={j?'#146956':'#7a1e3a'} stroke-width="2.6" fill="#fffefb">
+<polyline fill="none" stroke-dasharray={j?'6 4':undefined} points={s.map((v,n)=>xx(n)+','+yy(v)).join(' ')}/>
+{s.map((v,n)=>j?<rect x={xx(n)-3} y={yy(v)-3} width="6" height="6"/>:<circle cx={xx(n)} cy={yy(v)} r="3.5"/>)}</g>)}
+</svg>
+<div class="legend"><span>● {t('瓷杯','Porcelain')} <b id="p">52.9°</b></span><span>■ {t('聚苯乙烯杯','Polystyrene')} <b id="s">50.3°</b></span></div>
+<label class="scrub"><span>{t('時間','Time')}</span><input type="range" min="0" max="10" value="10" id="minute" data-cups={JSON.stringify(series)}/><output for="minute">10 min</output></label>
+<figcaption><a href={loc(i,'frontier')+'#data'}>{t('圖表近似讀數 · Nóbrega 等（2020）','Digitised means · Nóbrega et al. (2020)')} ↗</a></figcaption>
+</figure>
+<script>
+const slider=document.querySelector<HTMLInputElement>('#minute')
+if(slider){
+const [p,s]=JSON.parse(slider.dataset.cups!)
+slider.oninput=()=>{
+ const n=+slider.value
+ document.querySelector('#trace')!.setAttribute('d','M'+(48+n*38)+' 26V210')
+ document.querySelector('#p')!.textContent=p[n].toFixed(1)+'°'
+ document.querySelector('#s')!.textContent=s[n].toFixed(1)+'°'
+ document.querySelector('.cup output')!.textContent=n+' min'
+}
+}
+</script>

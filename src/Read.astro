@@ -1,0 +1,37 @@
+---
+import {chapters,loc,base,pad} from './catalog.mjs'
+import Cup from './Cup.astro'
+const {i,slug}=Astro.props,t=(zh,en)=>i?en:zh,url=s=>loc(i,s),lab=id=>url('lab/'+id)
+const studio=slug==='studio',cool=slug==='cooling'
+---
+{(studio||cool)&&<article class="reader"><section class="hero">
+<div class="lead"><p class="eyebrow">{studio?'10　/　MATPLOTLIB':'11–14　/　MODELLING'}</p>
+<h1>{studio?t('科研繪圖室','Plot studio'):t('熱飲降溫','Cooling lab')}</h1>
+<p class="intro">{studio?t('從一張圖的實際寬度開始，調整字級、線條和配色。先在 Learn 或 Practice 試調參數，再返回 Challenge 自己編寫。','Start with the printed width. Explore typography, lines and palettes in Learn or Practice, then set them yourself in Challenge.'):t('初溫相同，杯子不同。只看首五分鐘，你能預測十分鐘後哪杯水較熱嗎？','Two cups start at the same temperature. Can the first five minutes tell you which will be warmer after ten?')}</p>
+<div class="calls"><a class="primary" href={lab(studio?'10-1':'11-1')}>{t('開始練習','Start practising')}　→</a>
+{studio?<a class="line" href={lab('10-1')+'#learn'}>{t('試調參數','Try the controls')} ↗</a>:<a class="line" href="#notebook">Notebook ↓</a>}</div></div>
+{cool?<Cup i={i}/>:<div class="palettes"><div class="cap"><span class="mono">academic-plotting</span><b>{t('原始色票','Original swatches')}</b></div>
+{[[t('孔雀霧金','Peacock & gold'),'327985 84B6BE DFEFF0 B79A57 DAC590 F2EAD4'],[t('靛紫冰橙','Indigo & orange'),'65588B A295BE E8E2F1 D09565 E7BF99 F6E8D9'],[t('桑葚煙粉','Mulberry & smoke'),'794B68 B286A1 EBDAE6 687B87 A9BCC4 E6ECEE']].map(([name,sw])=><div><b>{name}</b><div class="chips">{sw.split(' ').map(c=><span style={'background:#'+c+';color:'+(['327985','65588B','794B68','687B87'].includes(c)?'white':'#101714')}>#{c}</span>)}</div></div>)}
+<p>{t('淺色適合填色。曲線配合深色、虛線及標記，讓灰階打印仍能分辨。','Reserve pale colours for fills. Use darker strokes, dashes and markers to distinguish series in print.')}</p></div>}
+</section>
+<div class="reading">
+{chapters.filter(c=>studio?c.n===10:c.n>10).map(c=><section><span class="mono">{pad(c.n)}</span><h2>{c.title[i]}</h2><p>{c.intro[i]}</p><div class="inside">{c.lessons.map((l,j)=><a href={lab(pad(c.n)+'-'+(j+1))}>{l.title[i]}<span>→</span></a>)}<a href={lab(pad(c.n)+'-quiz')}>{t('章末測驗','Chapter quiz')}<span>→</span></a></div></section>)}
+{cool&&<section id="notebook"><h2>{t('本機實驗','Local experiment')}</h2><p>{t('下載後在本機 Jupyter 依次執行所有儲存格，先核對網頁結果，再改變步長。檔案由你管理，本機編輯器可能自動儲存。','Run the cells in order in Jupyter. Check results against the web exercise before varying the step size. Your local editor may save the downloaded file automatically.')}</p>
+<div class="calls">{['zh','en'].map(l=><a class="line" download href={base+'notebooks/cooling-'+l+'.ipynb'}>{l==='zh'?'繁中':'English'} .ipynb ↓</a>)}</div><p><a href={url('frontier')+'#data'}>{t('觀測數據的來源與限制','Data provenance and limitations')} ↗</a></p></section>}
+<a class="primary" href={lab(studio?'10-project':'14-project')}>{t('階段綜合挑戰','Stage project')} →</a>
+</div></article>}
+{slug==='frontier'&&<article class="reading"><p class="eyebrow">Research frontier　/　01</p>
+<h1>{t('從一杯熱水到熱傳導','Beyond a single temperature')}</h1>
+<p class="intro">{t('如果量到的溫度因位置而異，只用一個數字描述整杯水會漏掉甚麼？','When temperature varies across space, what does one reading leave out?')}</p>
+<p>{t('降溫課假設每一刻杯中只有一個代表溫度。若要研究金屬棒內的溫度分布，未知量改成位置和時間的函數 T(x,t)。熱方程把溫度的時間變化與空間曲率聯繫起來，還須指定初始分布及邊界條件。','The cooling lesson treats a cup as having one representative temperature at each instant. Along a metal rod we need a field T(x,t). The heat equation relates its time derivative to spatial curvature, with an initial profile and boundary conditions.')}</p>
+<h2>{t('訓練的瓶頸在哪裏？','Where does training get expensive?')}</h2>
+<p>{t('物理資訊神經網絡（PINN）以網絡近似溫度場。把近似解代入控制方程，剩下的差叫殘差。訓練時同時減小方程殘差和條件誤差。自然梯度考慮參數改變對解的影響，但直接建立及處理大型矩陣會佔用大量記憶體。','A physics-informed neural network (PINN) represents the temperature field. Substitution into the equation leaves a residual. Training penalises this residual and errors in the conditions. Natural gradients account for how parameters affect the solution, but assembling and processing a large matrix can be costly.')}</p>
+<p>{t('Best Mckay 等人在 ICML 2025 提出 SNGD，以隨機投影近似自然梯度方向。他們在一維熱方程等例子比較方法。讀第 5.1 節及表 1 時，先找出網絡大小、迭代次數和初始化次數。只按迭代數比較，會忽略每一步的成本。','Best Mckay and colleagues (ICML 2025) use randomised sketching to approximate the natural gradient direction. Their tests include a one-dimensional heat equation. Read §5.1 and Table 1 for network size, iteration counts and repeated initialisations. Iteration counts alone miss the cost of each step.')}</p>
+<aside class="note"><b>{t('導讀 · 未在本站重現','Reading only · not reproduced here')}</b><p>{t('這篇研究處理偏微分方程。杯中溫度的常微分方程練習並未驗證 SNGD。要公平比較，應固定問題、精度、硬件和計算預算，重複不同初始值，對照解析解並記下時間和記憶體。','A cup-temperature ODE cannot validate this PDE study. A fair comparison would fix the problem, precision, hardware and compute budget, repeat different initialisations, and report error against the analytical solution, time and memory.')}</p></aside>
+<p><a href="https://proceedings.mlr.press/v267/best-mckay25a.html">Near-optimal Sketchy Natural Gradients for Physics-Informed Neural Networks ↗</a><br/><a href="https://github.com/MaricelaM/ICML25SNGD">{t('作者程式庫','Authors’ repository')} ↗</a></p>
+<p class="muted">{t('來源核對','Sources checked')} · 2026-12-29</p>
+<section id="data"><h2>{t('熱飲降溫數據','Cooling observations')}</h2>
+<p>{t('瓷杯及聚苯乙烯杯各裝 50 mL 熱水，初溫 77 °C，室溫 25 °C。課程取圖 3 的平均值作近似讀數，重新繪圖。每點代表三次重複量度的平均值，並非個別原始數據。圖中標準差未轉錄，不能從此表推斷重複量度的分布。','Each cup holds 50 mL of water at 77 °C initially, in a 25 °C room. The lesson redraws approximate means digitised from Figure 3. Each point averages three replicates. These are not individual observations. Standard deviations were not digitised, so the table cannot establish the distribution of replicates.')}</p>
+<a href="https://doi.org/10.3390/foods9081047">Nóbrega et al. · Foods 9 (2020), 1047, Fig. 3</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+</section><a class="primary" href={url('cooling')}>{t('進入降溫實驗','Visit the cooling lab')} →</a></article>}
+{slug==='search'&&<section class="reading"><p class="eyebrow">Python Lab</p><h1>{t('搜尋課程','Search the course')}</h1><input type="search" id="find" placeholder={t('搜尋題目或方法','Find an exercise or method')} aria-label={t('搜尋','Search')}/><div id="matches" class="inside"></div></section>}
